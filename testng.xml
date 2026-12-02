@@ -1,0 +1,15 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Weather.gov public browser regression">
+  <test name="Eight functional modules">
+    <classes>
+      <class name="edu.cen4072.weather.HomePageTest"/>
+      <class name="edu.cen4072.weather.LocalForecastTest"/>
+      <class name="edu.cen4072.weather.ForecastWidgetTest"/>
+      <class name="edu.cen4072.weather.WeatherProductsTest"/>
+      <class name="edu.cen4072.weather.AlertsMapTest"/>
+      <class name="edu.cen4072.weather.SafetyEducationTest"/>
+      <class name="edu.cen4072.weather.SiteSearchTest"/>
+      <class name="edu.cen4072.weather.FooterResourcesTest"/>
+    </classes>
+  </test>
+</suite>
