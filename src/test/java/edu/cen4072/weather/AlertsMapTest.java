@@ -8,27 +8,32 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 public class AlertsMapTest extends WeatherBrowser {
-    @Test
+    // Checks the Active Alerts link’s configured destination.
+    @Test(priority = 3)
     public void activeAlertsLinkTargetsNwsAlerts() {
         assertDestination("#subMenuNav", "ACTIVE ALERTS", "www.weather.gov", "/alerts");
     }
 
-    @Test
+    // Waits for the continental map image to load and checks its map areas.
+    @Test(priority = 1)
     public void continentalMapIsLoaded() {
         assertMapImage("us", "US_large_imagemap_800_500");
     }
 
-    @Test
+    // Waits for the Alaska map image to load and checks its map areas.
+    @Test(priority = 2)
     public void alaskaMapIsLoaded() {
         assertMapImage("alaska", "alaska_imagemap_130_115");
     }
 
-    @Test
+    // Waits for the Hawaii map image to load and checks its map areas.
+    @Test(priority = 2)
     public void hawaiiMapIsLoaded() {
         assertMapImage("hawaii", "hawaii_imagemap");
     }
 
-    @Test
+    // Checks for at least one named continental map area with an HTTPS destination.
+    @Test(priority = 2)
     public void continentalMapIncludesNamedClickableRegions() {
         By regions = By.cssSelector("map#US_large_imagemap_800_500 area[alt][href]");
         assertTrue(browser.findElements(regions).stream().anyMatch(region ->

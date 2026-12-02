@@ -10,7 +10,8 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 public class LocalForecastTest extends WeatherBrowser {
-    @Test
+    // Types a ZIP code and checks the value in the forecast input.
+    @Test(priority = 2)
     public void forecastInputAcceptsZipCode() {
         WebElement input = visible(By.id("inputstring"));
         input.clear();
@@ -19,7 +20,8 @@ public class LocalForecastTest extends WeatherBrowser {
         input.clear();
     }
 
-    @Test
+    // Types a city and state and checks the value in the forecast input.
+    @Test(priority = 2)
     public void forecastInputAcceptsCityAndState() {
         WebElement input = visible(By.id("inputstring"));
         input.clear();
@@ -28,14 +30,16 @@ public class LocalForecastTest extends WeatherBrowser {
         input.clear();
     }
 
-    @Test
+    // Checks that the Go button is enabled and has the submit type.
+    @Test(priority = 2)
     public void forecastSubmitIsEnabled() {
         WebElement button = visible(By.id("btnSearch"));
         assertTrue(button.isEnabled());
         assertEquals(button.getDomAttribute("type"), "submit");
     }
 
-    @Test
+    // Clicks Location Help and verifies that it opens in a separate browser window.
+    @Test(priority = 1)
     public void locationHelpOpensInSeparateWindow() {
         String home = browser.getWindowHandle();
         Set<String> original = browser.getWindowHandles();
@@ -52,7 +56,8 @@ public class LocalForecastTest extends WeatherBrowser {
         }
     }
 
-    @Test
+    // Selects the Tallahassee ZIP suggestion and checks for a visible forecast section.
+    @Test(priority = 1)
     public void zipSuggestionOpensTallahasseeForecast() {
         WebElement input = visible(By.id("inputstring"));
         input.clear();

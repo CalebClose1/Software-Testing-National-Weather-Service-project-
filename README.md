@@ -25,11 +25,42 @@ If a browser check fails, look in `target/screenshots/` for its screenshot.
 1. Start screen recording and show the eight classes and `testng.xml`.
 2. Open `LocalForecastTest` and explain the ZIP suggestion, forecast assertion,
    and Location Help window handling.
-3. Run the suite in visible Chrome from the project root.
+3. From IntelliJ's Terminal at the project root, run `mvn -Dheadless=false test`.
+   Plain `mvn test` runs headlessly, so the audience will only see the terminal output.
 4. Show the Maven totals and the TestNG report. Expand the results and show all
    eight classes. Keep the recording for the in-class fallback.
 5. In the report and slides, enter the actual team contributions and course details.
    Add the public repository URL to the report and submit the code ZIP with it.
+
+### What to show in Chrome
+
+- **Local forecast:** Enter ZIP code `32306`, select the Tallahassee suggestion,
+  and show the forecast section. Demonstrate how Location Help opens another
+  window and how the test switches back.
+- **Forecast widget:** Show ZIP entry and the Remember Me toggle. The tests
+  check the entered value and checkbox state.
+- **Alerts map:** Show the continental map. The test waits for the image
+  to load and checks for defined clickable areas.
+- **Link destinations:** All five footer checks and all five weather product
+  checks read link URLs. So do three Safety and Education checks, one Site
+  Search check, and the Active Alerts link check. They verify the configured
+  host and path without opening those pages. The two Safety and Education
+  navigation tests click their links and wait for the destination pages.
+
+### How to explain the code
+
+- TestNG runs lower priority numbers first within the suite's test group.
+  Priority 1 covers main workflows, priority 2 covers interface and map checks,
+  and priority 3 covers configured links and search settings. Tests do not
+  depend on earlier tests passing.
+- `wait.until(driver -> ...)` gives Selenium a condition to check repeatedly.
+  In the page navigation helper, the condition succeeds when the URL path matches.
+- On each poll, the window-handle stream looks for a handle that wasn't in the
+  original set. Selenium switches to that handle to inspect the help window.
+- `URI.create(...)` splits an address into parts. The link check compares
+  the host and path directly.
+- `WeatherBrowser` is the shared base class. It opens and closes Chrome,
+  provides wait and navigation helpers, and captures screenshots on failure.
 
 ## Scope and live dependencies
 
