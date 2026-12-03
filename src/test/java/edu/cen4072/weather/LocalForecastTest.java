@@ -50,6 +50,7 @@ public class LocalForecastTest extends WeatherBrowser {
         try {
             wait.until(ExpectedConditions.urlContains("/ForecastSearchHelp.html"));
             assertEquals(URI.create(browser.getCurrentUrl()).getHost(), "www.weather.gov");
+            pauseForDemo();
         } finally {
             browser.close();
             browser.switchTo().window(home);
@@ -64,6 +65,7 @@ public class LocalForecastTest extends WeatherBrowser {
         input.sendKeys("32306");
         By tallahassee = By.xpath("//div[contains(@class,'autocomplete-suggestion')"
                 + " and contains(.,'Tallahassee')]");
+        highlightForDemo(wait.until(ExpectedConditions.elementToBeClickable(tallahassee)));
         wait.until(ExpectedConditions.elementToBeClickable(tallahassee)).click();
         wait.until(ExpectedConditions.urlContains("/MapClick.php"));
         assertEquals(URI.create(browser.getCurrentUrl()).getHost(), "forecast.weather.gov");

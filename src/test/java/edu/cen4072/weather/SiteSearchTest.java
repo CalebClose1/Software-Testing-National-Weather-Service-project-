@@ -18,6 +18,7 @@ public class SiteSearchTest extends WeatherBrowser {
     @Test(priority = 3)
     public void searchFormUsesPublicSearchProvider() {
         WebElement form = browser.findElement(By.cssSelector("#site-search form"));
+        showSearchControl(form);
         assertEquals(form.getDomProperty("action"), "https://search.usa.gov/search");
         assertEquals(form.getDomProperty("method"), "get");
     }
@@ -26,13 +27,16 @@ public class SiteSearchTest extends WeatherBrowser {
     @Test(priority = 2)
     public void searchQueryHasAssociatedLabel() {
         WebElement label = browser.findElement(By.cssSelector("#site-search label[for='query']"));
+        showSearchControl(label);
         assertEquals(label.getDomProperty("textContent").strip(), "Search For");
     }
 
     // Checks which search scope is selected when the page opens.
     @Test(priority = 2)
     public void searchDefaultsToNwsScope() {
-        assertTrue(browser.findElement(By.id("nws")).isSelected());
+        WebElement nws = browser.findElement(By.id("nws"));
+        showSearchControl(nws);
+        assertTrue(nws.isSelected());
         assertFalse(browser.findElement(By.id("noaa")).isSelected());
     }
 
@@ -40,7 +44,18 @@ public class SiteSearchTest extends WeatherBrowser {
     @Test(priority = 3)
     public void allNoaaScopeUsesNoaaAffiliate() {
         WebElement scope = browser.findElement(By.id("noaa"));
+        showSearchControl(scope);
         assertEquals(scope.getDomAttribute("name"), "affiliate");
         assertEquals(scope.getDomAttribute("value"), "noaa.gov");
+    }
+
+    private void showSearchControl(WebElement control) {
+        if (isVisibleDemo()) {
+            if (control.isDisplayed()) {
+                highlightForDemo(control);
+            } else {
+                link("#topnav", "SEARCH");
+            }
+        }
     }
 }

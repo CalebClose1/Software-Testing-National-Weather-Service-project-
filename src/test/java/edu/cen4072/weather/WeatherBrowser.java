@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.PageLoadStrategy;
 import org.openqa.selenium.TakesScreenshot;
@@ -29,12 +30,15 @@ public abstract class WeatherBrowser {
     private static final String HOME = "https://www.weather.gov/";
     protected WebDriver browser;
     protected WebDriverWait wait;
+    private long demoPauseMillis;
 
     @BeforeClass
     public void startBrowser() {
         ChromeOptions options = new ChromeOptions();
         options.setPageLoadStrategy(PageLoadStrategy.EAGER);
-        if (Boolean.parseBoolean(System.getProperty("headless", "true"))) {
+        boolean headless = Boolean.parseBoolean(System.getProperty("headless", "true"));
+        demoPauseMillis = Math.max(0L, Long.getLong("demo.pause.ms", headless ? 0L : 2000L));
+        if (headless) {
             options.addArguments("--headless=new");
         }
         String binary = System.getProperty("chrome.binary");
@@ -52,7 +56,7 @@ public abstract class WeatherBrowser {
         if (!HOME.equals(browser.getCurrentUrl())) {
             browser.get(HOME);
         }
-        visible(By.id("inputstring"));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("inputstring")));
     }
 
     @AfterMethod(alwaysRun = true)
@@ -77,11 +81,54 @@ public abstract class WeatherBrowser {
     }
 
     protected WebElement visible(By locator) {
-        return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        return highlightForDemo(wait.until(ExpectedConditions.visibilityOfElementLocated(locator)));
+    }
+
+    // Give the audience time to see the browser without changing Selenium's explicit waits.
+    protected void pauseForDemo() {
+        if (demoPauseMillis == 0) {
+            return;
+        }
+        try {
+            Thread.sleep(demoPauseMillis);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Demo pause interrupted", exception);
+        }
+    }
+
+    protected boolean isVisibleDemo() {
+        return demoPauseMillis > 0
+                && !Boolean.parseBoolean(System.getProperty("headless", "true"));
+    }
+
+    protected WebElement highlightForDemo(WebElement element) {
+        if (!isVisibleDemo() || !element.isDisplayed()) {
+            return element;
+        }
+        JavascriptExecutor scripts = (JavascriptExecutor) browser;
+        scripts.executeScript("""
+                const link = arguments[0];
+                link.scrollIntoView({block: "center", inline: "nearest"});
+                const highlight = link.animate(
+                    [{outline: "4px solid #ff9800"}, {outline: "4px solid #ff9800"}],
+                    {duration: 1000, iterations: Infinity});
+                highlight.id = "weather-test-demo";
+                """, element);
+        try {
+            pauseForDemo();
+        } finally {
+            scripts.executeScript("""
+                    const highlight = arguments[0].getAnimations()
+                        .find(animation => animation.id === "weather-test-demo");
+                    highlight?.cancel();
+                    """, element);
+        }
+        return element;
     }
 
     protected WebElement link(String container, String label) {
-        return browser.findElement(By.cssSelector(container)).findElement(By.linkText(label));
+        return highlightForDemo(browser.findElement(By.cssSelector(container)).findElement(By.linkText(label)));
     }
 
     protected void assertDestination(String container, String label, String host, String path) {

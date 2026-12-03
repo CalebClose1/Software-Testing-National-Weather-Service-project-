@@ -37,6 +37,7 @@ public class ForecastWidgetTest extends WeatherBrowser {
         remember.click();
         try {
             assertEquals(remember.isSelected(), !initial);
+            highlightForDemo(remember);
         } finally {
             remember.click();
         }

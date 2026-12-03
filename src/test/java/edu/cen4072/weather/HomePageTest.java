@@ -10,6 +10,9 @@ public class HomePageTest extends WeatherBrowser {
     // Checks that the page title identifies the National Weather Service.
     @Test(priority = 2)
     public void homepageHasNationalWeatherServiceTitle() {
+        if (isVisibleDemo()) {
+            visible(By.id("topnav"));
+        }
         assertEquals(browser.getTitle(), "National Weather Service");
     }
 

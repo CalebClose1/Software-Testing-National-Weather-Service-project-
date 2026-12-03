@@ -1,8 +1,8 @@
 # Weather.gov browser regression suite
 
 CEN 4072 Software Testing project for the National Weather Service's public website.
-Eight TestNG classes contain five browser-level checks each. The tests exercise public
-UI behavior, including integration between the forecast lookup and the forecast page.
+Eight TestNG classes contain 41 browser-level checks. The tests exercise public
+UI behavior, including the forecast lookup and a published forecast-zone download.
 
 ## Run the suite
 
@@ -16,6 +16,12 @@ mvn -Dheadless=false test
 ```
 
 The first command runs headlessly. Use the second for the class demonstration.
+Visible runs pause for two seconds at highlights and selected demo steps.
+Demo runs scroll the element under test into view and outline it in orange.
+For checks of hidden search fields, the Search menu is highlighted.
+Headless runs skip these pauses by default. For three-second pauses, run
+`mvn -Dheadless=false -Ddemo.pause.ms=3000 test`. Set `demo.pause.ms=0` to
+turn off the demo pauses.
 The combined suite is declared in `testng.xml`. Open
 `target/surefire-reports/index.html` after the run for the TestNG report.
 If a browser check fails, look in `target/screenshots/` for its screenshot.
@@ -41,6 +47,9 @@ If a browser check fails, look in `target/screenshots/` for its screenshot.
   check the entered value and checkbox state.
 - **Alerts map:** Show the continental map. The test waits for the image
   to load and checks for defined clickable areas.
+- **Forecast-zone download:** Chrome clicks the ZIP link on the NWS Public
+  Forecast Zones page. The test checks the downloaded ZIP against the published
+  checksum and confirms it contains a nonempty shapefile.
 - **Link destinations:** All five footer checks and all five weather product
   checks read link URLs. So do three Safety and Education checks, one Site
   Search check, and the Active Alerts link check. They verify the configured

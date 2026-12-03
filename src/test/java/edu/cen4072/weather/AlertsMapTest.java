@@ -35,6 +35,9 @@ public class AlertsMapTest extends WeatherBrowser {
     // Checks for at least one named continental map area with an HTTPS destination.
     @Test(priority = 2)
     public void continentalMapIncludesNamedClickableRegions() {
+        if (isVisibleDemo()) {
+            visible(By.id("us"));
+        }
         By regions = By.cssSelector("map#US_large_imagemap_800_500 area[alt][href]");
         assertTrue(browser.findElements(regions).stream().anyMatch(region ->
                 !region.getDomAttribute("alt").isBlank()
